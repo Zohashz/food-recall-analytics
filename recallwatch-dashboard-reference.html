@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecallWatch — Food Safety Recall Analytics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--navy:#12304A;--navy2:#0B2033;--teal:#1F7A8C;--amber:#E0A028;--red:#C0392B;--green:#3E9B5C;--bg:#F3F6F8;--card:#fff;--line:#DCE5EB;--text:#14212B;--soft:#66788A}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text)}
+.app{display:grid;grid-template-columns:76px 1fr;grid-template-rows:68px 1fr;grid-template-areas:"top top" "side main";min-height:100vh}
+.side{grid-area:side;background:var(--navy2);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:6px}
+.nav{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#8FB3CC;cursor:pointer;position:relative;margin-bottom:8px}
+.nav svg{width:22px;height:22px}.nav.active{background:var(--navy);color:#fff}
+.nav.active::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:3px;background:var(--amber);border-radius:2px}
+.nav .tip{position:absolute;left:60px;background:var(--navy2);color:#fff;font-size:11px;padding:5px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}.nav:hover .tip{opacity:1}
+.top{grid-area:top;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--navy),var(--teal));display:flex;align-items:center;justify-content:center}.logo svg{width:21px;height:21px}
+.bn{font-weight:800;font-size:18px;color:var(--navy2)}.bs{font-size:11px;color:var(--soft);margin-top:1px}
+.tr{display:flex;gap:20px;align-items:center}.pill{display:flex;align-items:center;gap:7px;background:#EAF5EE;color:var(--green);font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:20px}.pill i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.meta{font-size:12.5px;color:var(--soft);text-align:right}.meta b{color:var(--text);font-weight:600}
+.main{grid-area:main;padding:26px 28px 40px;overflow-x:hidden}.page{display:none}.page.active{display:block;animation:f .2s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:20px;font-weight:700;color:var(--navy2)}.sub{font-size:13px;color:var(--soft);margin:4px 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:relative;overflow:hidden}.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--navy)}
+.kpi.t::after{background:var(--teal)}.kpi.r::after{background:var(--red)}.kpi.a::after{background:var(--amber)}
+.kl{font-size:12.5px;color:var(--soft);font-weight:500}.kv{font-size:28px;font-weight:800;margin-top:5px}.kv span{font-size:14px;color:var(--soft);font-weight:600}.kd{font-size:12px;margin-top:5px;color:var(--soft)}
+.row{display:grid;gap:16px;margin-bottom:16px}.r2{grid-template-columns:1.5fr 1fr}.r11{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}.pt{font-size:14px;font-weight:700;color:var(--navy2)}.ps{font-size:11.5px;color:var(--soft);margin:2px 0 12px}
+.cw{position:relative;height:260px}.cw.tall{height:330px}
+.ins{display:flex;flex-direction:column;gap:10px}.in{padding:11px 13px;border-radius:10px;background:#F6F9FB;border-left:3px solid var(--amber);font-size:12.5px;line-height:1.65}.in.c{border-left-color:var(--red)}.in.p{border-left-color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--soft);font-weight:600;border-bottom:1px solid var(--line);padding:8px 6px}td{padding:8px 6px;border-bottom:1px solid #EEF2F5;vertical-align:top}
+.b{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}.b1{background:#FBE9E7;color:var(--red)}.b2{background:#FDF3DC;color:#A5740F}.b3{background:#E8F3EC;color:var(--green)}
+.note{font-size:11.5px;color:var(--soft);margin-top:14px;line-height:1.6}
+</style></head><body><div class="app">
+<div class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+<div><div class="bn">RecallWatch</div><div class="bs">Food Safety Recall Analytics — FDA enforcement reports, 2012 to 2026</div></div></div>
+<div class="tr"><div class="pill"><i></i> Real public data · openFDA</div><div class="meta">Source updated: <b>27 Nov 2026</b><br>29,517 records · 7,943 events</div></div></div>
+<div class="side">
+<div class="nav active" onclick="go('p1',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span class="tip">Overview</span></div>
+<div class="nav" onclick="go('p2',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.4a2 2 0 0 1 3.4 0l8 13.9A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.7-3.2Z"/><path d="M12 9.5v4"/><path d="M12 16.5h.01"/></svg><span class="tip">Hazards</span></div>
+<div class="nav" onclick="go('p3',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V9"/><path d="M9 3h6"/></svg><span class="tip">Speed &amp; Severity</span></div>
+<div class="nav" onclick="go('p4',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.3 6 10.8a6 6 0 0 1-12 0C6 9 12 2.7 12 2.7Z"/></svg><span class="tip">Colour &amp; Additives</span></div>
+</div>
+<div class="main">
+<div class="page active" id="p1"><h1>Overview</h1><div class="sub">What 15 years of US food recalls look like — and what the numbers hide</div>
+<div class="kpis"><div class="kpi"><div class="kl">Recall records</div><div class="kv" id="k1"></div><div class="kd">product-level rows</div></div>
+<div class="kpi t"><div class="kl">Recall events</div><div class="kv" id="k2"></div><div class="kd" id="k2d"></div></div>
+<div class="kpi r"><div class="kl">Class I share (highest risk)</div><div class="kv" id="k3"></div><div class="kd">serious health consequences</div></div>
+<div class="kpi a"><div class="kl">Median days to FDA classification</div><div class="kv" id="k4"></div><div class="kd" id="k4d"></div></div></div>
+<div class="row r2"><div class="panel"><div class="pt">Recalls per year</div><div class="ps">Bars: events · Line: product records (2026 is a partial year)</div><div class="cw"><canvas id="c_year"></canvas></div></div>
+<div class="panel"><div class="pt">Share of events by hazard</div><div class="ps">Primary hazard from the reason text</div><div class="cw"><canvas id="c_share"></canvas></div></div></div>
+<div class="panel"><div class="pt">Key insights</div><div class="ins" id="ins1" style="margin-top:8px"></div></div></div>
+
+<div class="page" id="p2"><h1>Hazards</h1><div class="sub">The same recalls counted three ways</div>
+<div class="row r11"><div class="panel"><div class="pt">Recall records by hazard</div><div class="ps">Product rows</div><div class="cw tall"><canvas id="c_rec"></canvas></div></div>
+<div class="panel"><div class="pt">Recall events by hazard</div><div class="ps">Distinct events (event_id)</div><div class="cw tall"><canvas id="c_ev"></canvas></div></div></div>
+<div class="row"><div class="panel"><div class="pt">Share of Class I (highest risk) by hazard</div><div class="ps">%</div><div class="cw"><canvas id="c_c1"></canvas></div></div></div>
+<div class="panel"><div class="pt">Reading the three charts together</div><div class="ins" id="ins2" style="margin-top:8px"></div></div></div>
+
+<div class="page" id="p3"><h1>Speed &amp; Severity</h1><div class="sub">How fast the FDA classifies a recall, and how the main hazards evolve</div>
+<div class="row r11"><div class="panel"><div class="pt">Median days from recall start to classification</div><div class="ps">By hazard</div><div class="cw tall"><canvas id="c_med"></canvas></div></div>
+<div class="panel"><div class="pt">Distribution of days to classification</div><div class="ps">Number of records per time band (days)</div><div class="cw tall"><canvas id="c_hist"></canvas></div></div></div>
+<div class="row"><div class="panel"><div class="pt">Events per year — the four biggest hazards</div><div class="ps">Stacked</div><div class="cw"><canvas id="c_yh"></canvas></div></div></div>
+<div class="panel"><div class="pt">Insights</div><div class="ins" id="ins3" style="margin-top:8px"></div></div></div>
+
+<div class="page" id="p4"><h1>Colour &amp; Additives</h1><div class="sub">Recalls for undeclared or unapproved colour additives — the food-colourant lens</div>
+<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><div class="kl">Colour / additive records</div><div class="kv" id="c1"></div></div>
+<div class="kpi t"><div class="kl">Colour / additive events</div><div class="kv" id="c2"></div></div>
+<div class="kpi r"><div class="kl">Class I among them</div><div class="kv" id="c3"></div><div class="kd" id="c3d"></div></div></div>
+<div class="row r11"><div class="panel"><div class="pt">Colour / additive events per year</div><div class="ps">2026 is a partial year</div><div class="cw"><canvas id="c_cy"></canvas></div></div>
+<div class="panel"><div class="pt">Which colours are named in the reason text</div><div class="ps">Records (keyword match, approximate)</div><div class="cw"><canvas id="c_terms"></canvas></div></div></div>
+<div class="panel"><div class="pt">Most recent colour recall events</div><div class="ps">One row per event</div><table><thead><tr><th>Year</th><th>Class</th><th>State</th><th>Product</th><th>Reason</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="note">Data: openFDA Food Enforcement reports (public). Hazard categories are assigned by keyword rules on the free-text reason and are approximate; records are product rows and events group them by event_id. Not medical or regulatory advice.</div></div>
+</div></div>
+<script>
+const D={"kpi": {"records": 29517, "events": 7943, "class1": 44.0, "median": 38.0, "p90": 130.0, "colour_rec": 343, "colour_ev": 168}, "cats": [{"name": "Pathogen / microbial contamination", "n": 12752, "ev": 2222, "c1": 76.2, "med": 40.0}, {"name": "Undeclared allergen", "n": 8217, "ev": 3096, "c1": 33.4, "med": 37.0}, {"name": "Foreign material", "n": 2559, "ev": 832, "c1": 0.3, "med": 28.0}, {"name": "Process / temperature / sterility", "n": 1425, "ev": 307, "c1": 0.7, "med": 37.0}, {"name": "GMP / sanitation violation", "n": 1203, "ev": 109, "c1": 1.0, "med": 178.0}, {"name": "Other / unclear", "n": 1168, "ev": 464, "c1": 20.6, "med": 33.0}, {"name": "Labeling / packaging error", "n": 857, "ev": 445, "c1": 16.8, "med": 35.0}, {"name": "Chemical contamination", "n": 755, "ev": 302, "c1": 6.9, "med": 44.0}, {"name": "Undeclared colour / additive", "n": 343, "ev": 168, "c1": 12.0, "med": 44.0}, {"name": "Unapproved ingredient / drug", "n": 238, "ev": 63, "c1": 7.1, "med": 30.0}], "years": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], "y_n": [2152, 2420, 2451, 2750, 3066, 2623, 1977, 1807, 1117, 1501, 1427, 2221, 1387, 1571, 1047], "y_ev": [516, 546, 573, 607, 799, 599, 578, 516, 381, 463, 452, 478, 482, 569, 384], "top4": ["Undeclared allergen", "Pathogen / microbial contamination", "Foreign material", "Other / unclear"], "yh": {"Undeclared allergen": [135, 175, 246, 275, 282, 279, 236, 180, 162, 196, 184, 221, 175, 212, 138], "Pathogen / microbial contamination": [198, 123, 167, 146, 313, 163, 167, 165, 75, 103, 108, 91, 141, 148, 114], "Foreign material": [35, 58, 34, 54, 64, 54, 52, 68, 56, 61, 63, 62, 46, 73, 52], "Other / unclear": [32, 52, 33, 37, 51, 21, 28, 24, 28, 23, 24, 39, 31, 30, 11]}, "hist_labels": ["0-14", "15-30", "31-60", "61-90", "91-180", "181-365", ">365"], "hist": [2125, 7880, 11451, 2842, 3319, 1448, 451], "cy_years": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], "cy_n": [51, 37, 30, 36, 17, 10, 15, 8, 3, 9, 14, 33, 10, 23, 47], "cy_ev": [26, 15, 20, 27, 12, 4, 7, 6, 2, 4, 4, 5, 7, 14, 15], "col_terms": {"FD&C Yellow": 236, "FD&C Red": 44, "FD&C Blue": 6, "Titanium dioxide": 4, "Carmine / cochineal": 1, "Annatto": 0, "Other (unapproved / undeclared colour)": 52}, "col_class": {"Class II": 247, "Class III": 55, "Class I": 41}, "examples": [{"year": 2026, "cls": "II", "state": "PR", "product": "Holsum Spinach Flour Tortillas Large, 8 count (20 oz.) UPC: 8100234306", "reason": "Undeclared colors (FD&C Blue No. 1 and FD&C Yellow No. 5)"}, {"year": 2026, "cls": "II", "state": "NY", "product": "Mana Bakery Peperecha, 8 oz., with UPC: 8-5000973405-1.", "reason": "Contains undeclared color (FD&C Yellow 5)"}, {"year": 2026, "cls": "III", "state": "NY", "product": "Wonton Specialist Inc. Pan Fried Noodle, 16 oz and 5lb packaged in cle", "reason": "Undeclared FD&C Red No. 40"}, {"year": 2026, "cls": "II", "state": "CA", "product": "Man Fon Inc. Won Ton Wrappers Extra Thin; Net Wt. 10 oz; UPC# 757168 9", "reason": "Undeclared colors: Yellow#5, and Yellow#6."}, {"year": 2026, "cls": "II", "state": "NY", "product": "El David Gelee, Bonbons with fruits Soft & Juicy, 400g. Packaged in de", "reason": "Undeclared colors (FD&C Yellow 5 and FD&C Red 40)."}, {"year": 2026, "cls": "III", "state": "PR", "product": "ESTRELLA, Bebida de Parcha (Passion Fruit Drink), multiple sizes, 14 O", "reason": "Undeclared FD&C Red 40"}, {"year": 2026, "cls": "II", "state": "Unknown", "product": "CANNOLI SICILIANI intended use: DESSERT condition: shelf stable shelf ", "reason": "The product contains unapproved colors chlorophyll E140 and E141."}]};
+const C={navy:"#12304A",teal:"#1F7A8C",amber:"#E0A028",red:"#C0392B",green:"#3E9B5C",grey:"#A9B7C4",sky:"#7FB3C8"};
+Chart.defaults.font.family="Inter";Chart.defaults.color="#66788A";
+function go(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));el.classList.add('active');}
+const fmt=n=>n.toLocaleString("en-US"),K=D.kpi,cats=D.cats;
+k1.textContent=fmt(K.records);k2.textContent=fmt(K.events);k2d.textContent=(K.records/K.events).toFixed(1)+" product rows per event";
+k3.innerHTML=K.class1+"<span>%</span>";k4.innerHTML=K.median+"<span> days</span>";k4d.textContent="90% are classified within "+K.p90+" days";
+const byN=[...cats].sort((a,b)=>b.n-a.n),byE=[...cats].sort((a,b)=>b.ev-a.ev),byC=[...cats].sort((a,b)=>b.c1-a.c1),byM=[...cats].sort((a,b)=>b.med-a.med);
+const short=s=>s.replace(" / microbial contamination","").replace("Undeclared ","Undeclared ").replace(" / sterility","").replace(" / packaging error"," / packaging");
+const ins=(id,list)=>{document.getElementById(id).innerHTML=list.map(([t,c])=>'<div class="in '+c+'">'+t+'</div>').join("")};
+const pct=(a,t)=>(a/t*100).toFixed(0);
+const topN=byN[0],topE=byE[0],cmax=byC[0],gmp=cats.find(c=>c.name.startsWith("GMP")),fm=cats.find(c=>c.name==="Foreign material");
+ins("ins1",[["<b>Records and events tell different stories.</b> By product rows, <b>"+topN.name+"</b> leads ("+pct(topN.n,K.records)+"%); by distinct events, <b>"+topE.name+"</b> leads ("+pct(topE.ev,K.events)+"%). One big event can add dozens of product rows.","c"],
+["<b>Severity is concentrated.</b> "+K.class1+"% of all records are Class I, but for <b>"+cmax.name+"</b> the share is "+cmax.c1+"%.","p"],
+["<b>Always say what you counted.</b> "+fmt(K.records)+" records belong to only "+fmt(K.events)+" events.",""]]);
+ins("ins2",[["<b>Top by records:</b> "+byN.slice(0,3).map(c=>c.name).join(", ")+".",""],["<b>Top by events:</b> "+byE.slice(0,3).map(c=>c.name).join(", ")+". The order changes because some events cover many products.","c"],["<b>Top by Class I share:</b> "+byC.slice(0,3).map(c=>c.name+" ("+c.c1+"%)").join(", ")+". Foreign material is "+fm.c1+"%.","p"]]);
+ins("ins3",[["<b>The slowest to classify:</b> "+byM[0].name+" (median "+byM[0].med+" days) versus "+K.median+" days overall.","c"],["<b>The classification clock is skewed:</b> most records are classified within two months, but "+(D.hist[5]+D.hist[6])+" records took more than 180 days.",""]]);
+new Chart(c_year,{data:{labels:D.years,datasets:[{type:"bar",label:"Events",data:D.y_ev,backgroundColor:C.teal,borderRadius:4,yAxisID:"y"},{type:"line",label:"Product records",data:D.y_n,borderColor:C.amber,pointRadius:3,tension:.25,yAxisID:"y1"}]},options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"}},scales:{y:{title:{display:true,text:"events"}},y1:{position:"right",grid:{drawOnChartArea:false},title:{display:true,text:"records"}}}}});
+const top6=byE.slice(0,6),rest=byE.slice(6).reduce((s,c)=>s+c.ev,0);
+new Chart(c_share,{type:"doughnut",data:{labels:[...top6.map(c=>short(c.name)),"Others"],datasets:[{data:[...top6.map(c=>c.ev),rest],backgroundColor:[C.teal,C.navy,C.amber,C.red,C.green,C.sky,C.grey]}]},options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:10,font:{size:10}}}}}});
+const hb=(id,arr,key,color,label)=>new Chart(document.getElementById(id),{type:"bar",data:{labels:arr.map(c=>short(c.name)),datasets:[{label,data:arr.map(c=>c[key]),backgroundColor:color,borderRadius:4}]},options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}}}}});
+hb("c_rec",byN,"n",C.navy,"Records");hb("c_ev",byE,"ev",C.teal,"Events");hb("c_c1",byC,"c1",C.red,"Class I %");hb("c_med",byM,"med",C.amber,"Median days");
+new Chart(c_hist,{type:"bar",data:{labels:D.hist_labels,datasets:[{data:D.hist,backgroundColor:C.navy,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+const pal=[C.teal,C.navy,C.amber,C.grey];
+new Chart(c_yh,{type:"bar",data:{labels:D.years,datasets:D.top4.map((k,i)=>({label:short(k),data:D.yh[k],backgroundColor:pal[i]}))},options:{maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true}},plugins:{legend:{position:"bottom"}}}});
+c1.textContent=fmt(K.colour_rec);c2.textContent=fmt(K.colour_ev);
+const cc=D.col_class,tot=(cc["Class I"]||0)+(cc["Class II"]||0)+(cc["Class III"]||0);
+c3.innerHTML=((cc["Class I"]||0)/tot*100).toFixed(0)+"<span>%</span>";c3d.textContent=(cc["Class II"]||0)+" Class II · "+(cc["Class III"]||0)+" Class III";
+new Chart(c_cy,{type:"bar",data:{labels:D.cy_years,datasets:[{data:D.cy_ev,backgroundColor:C.amber,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+const tk=Object.keys(D.col_terms);
+new Chart(c_terms,{type:"bar",data:{labels:tk,datasets:[{data:tk.map(k=>D.col_terms[k]),backgroundColor:C.red,borderRadius:4}]},options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}}}}});
+document.getElementById("tb").innerHTML=D.examples.map(e=>"<tr><td>"+e.year+"</td><td><span class='b b"+e.cls.length+"'>"+e.cls+"</span></td><td>"+e.state+"</td><td>"+e.product+"</td><td>"+e.reason+"</td></tr>").join("");
+</script></body></html>
