@@ -27,8 +27,6 @@ Every food recall comes with a short written reason ("Undeclared milk", "Potenti
 ![Speed & Severity](screenshots/speed-severity.png)
 ![Colour & Additives](screenshots/colour-additives.png)
 
-*(Rename the files above to match your screenshots.)*
-
 ## 📈 Key findings
 
 | Finding | Result |
